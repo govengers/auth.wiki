@@ -20,7 +20,7 @@ Environment variables only; the process lists every problem and exits before ser
 
 ## Traefik wiring
 
-Copy from [Forward-Auth-Configuration](Forward-Auth-Configuration#quick-start-docker-compose) (docker labels, production with TLS, Kubernetes CRDs); the tested stack is [test/e2e/compose](https://github.com/govengers/auth/blob/main/test/e2e/compose/compose.yml). The rules that matter:
+Copy from [Forward-Auth-Configuration](Forward-Auth-Configuration#quick-start-docker-compose) (docker labels, production with TLS, Kubernetes CRDs); the tested stack is [test/e2e/compose](https://github.com/govengers/auth/blob/v1.2.0/test/e2e/compose/compose.yml). The rules that matter:
 
 - A router for `PathPrefix(/auth)` to forwardauth without the forwardAuth middleware, excluding `/auth/ui`, `/auth/api`, `/auth/health` and `/auth/ready` (one `!Path` each); the checks and probes stay internal.
 - forwardAuth middleware: `authResponseHeaders` `Authorization` and `X-API-Key` (Traefik strips the client's copies; a forged token never reaches the app), `trustForwardHeader: false`, `maxResponseBodySize`.
@@ -35,4 +35,4 @@ Copy from [Forward-Auth-Configuration](Forward-Auth-Configuration#quick-start-do
 - An inactive identity is 403 on both checks.
 - Logout links (`{prefix}/oidc/<name>/logout`, `{prefix}/github/logout`) must be on the app's own site.
 
-Source: [cmd/forwardauth/main.go](https://github.com/govengers/auth/blob/main/cmd/forwardauth/main.go), [internal/forwardauth/](https://github.com/govengers/auth/blob/main/internal/forwardauth/), [docs/infrastructure-notes.md](https://github.com/govengers/auth/blob/main/docs/infrastructure-notes.md) (image, CI, e2e).
+Source: [cmd/forwardauth/main.go](https://github.com/govengers/auth/blob/v1.2.0/cmd/forwardauth/main.go), [internal/forwardauth/](https://github.com/govengers/auth/blob/v1.2.0/internal/forwardauth/), [docs/infrastructure-notes.md](https://github.com/govengers/auth/blob/v1.2.0/docs/infrastructure-notes.md) (image, CI, e2e).
