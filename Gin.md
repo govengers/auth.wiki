@@ -4,7 +4,7 @@
 
 ## Wiring
 
-From [examples/github/main.go](https://github.com/govengers/auth/blob/v1.2.0/examples/github/main.go) (tested):
+From [examples/github/main.go](https://github.com/govengers/auth/blob/v1.3.0/examples/github/main.go) (tested):
 
 ```go
 	wideEvents, err := wideeventgin.NewMiddleware(&wideeventgin.Options{Emitter: wideevent.NewJSONEmitter(nil)}) // redacts every query value, OAuth code and state included
@@ -39,11 +39,11 @@ From [examples/github/main.go](https://github.com/govengers/auth/blob/v1.2.0/exa
 
 ## Wide events
 
-Mount the wide-event-logger v1 middleware (`ginadapter.NewMiddleware` of `github.com/govengers/wide-event-logger`) before every route so `Observe` and `Require` find the event; without one, or with the deprecated `mxcd/go-wide-event-logger`, they record nothing. It records `request.query` with every value replaced by `redacted` unless the parameter is in `Options.QueryAllowlist`, so the `code` and `state` of OAuth callbacks never reach your logs; never allowlist them. `ginadapter.RedactQuery` is a deprecated no-op; drop it from your pre-enricher. Recorded keys: [design 5.4](https://github.com/govengers/auth/blob/v1.2.0/docs/design.md#54-wide-event-recording-ginadapterobserve).
+Mount the wide-event-logger v1 middleware (`ginadapter.NewMiddleware` of `github.com/govengers/wide-event-logger`) before every route so `Observe` and `Require` find the event; without one, or with the deprecated `mxcd/go-wide-event-logger`, they record nothing. It records `request.query` with every value replaced by `redacted` unless the parameter is in `Options.QueryAllowlist`, so the `code` and `state` of OAuth callbacks never reach your logs; never allowlist them. `ginadapter.RedactQuery` is a deprecated no-op; drop it from your pre-enricher. Recorded keys: [design 5.4](https://github.com/govengers/auth/blob/v1.3.0/docs/design.md#54-wide-event-recording-ginadapterobserve).
 
 ## Prometheus
 
-Tested ([prometheusadapter/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/prometheusadapter/example_test.go)):
+Tested ([prometheusadapter/example_test.go](https://github.com/govengers/auth/blob/v1.3.0/prometheusadapter/example_test.go)):
 
 ```go
 	registry := prometheus.NewRegistry() // built in main and served on the metrics port
@@ -62,4 +62,4 @@ The metric is `<Namespace>_auth_outcomes_total{provider,action,result}`. To feed
 - A middleware run through `ginadapter.Middleware` must pass on a request whose context derives from the one it got (`request.WithContext(context.WithValue(request.Context(), ...))`), else 500.
 - `IdentityResponse` (and `auth.IdentityHandler`) never expose `Claims`, `Attributes` or `Data`.
 
-Source: [ginadapter/ginadapter.go](https://github.com/govengers/auth/blob/v1.2.0/ginadapter/ginadapter.go), [prometheusadapter/prometheusadapter.go](https://github.com/govengers/auth/blob/v1.2.0/prometheusadapter/prometheusadapter.go).
+Source: [ginadapter/ginadapter.go](https://github.com/govengers/auth/blob/v1.3.0/ginadapter/ginadapter.go), [prometheusadapter/prometheusadapter.go](https://github.com/govengers/auth/blob/v1.3.0/prometheusadapter/prometheusadapter.go).

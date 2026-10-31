@@ -25,6 +25,7 @@ Application code rarely touches the store directly: `store.Open(request)` return
 - `RequireAPI()` answers 401 JSON without a session, 403 JSON for a refused identity.
 - `RequireUI()` answers 302 to `LoginURL?return_to=<path>` without a session; 403 JSON for a refused identity (a redirect would loop).
 - Both pass a request that already carries an identity (from `apikey` mounted in front) untouched.
+- `Identify(ctx, request)` is the same lookup without a response: it returns the identity of the request's session or the refusal the middleware would answer with (`auth.ErrUnauthenticated` without a valid session, the Refresher's refusal). For a caller that has no response writer any more, such as a WebSocket re-validating the cookies of its upgrade request on every message or a timer. It ends an expired impersonation and runs a due [refresh](#refresh) exactly like the middleware (store writes only); a refused refresh ends the session in the store, and only the cookie stays with the client, naming a revoked session until a login or logout replaces it. An identity already in `ctx` is not consulted, and the lookup runs on `ctx`, not on the request's context (an upgrade request's context is done once its handler returned).
 
 | Option | Default | Note |
 |---|---|---|
@@ -35,7 +36,7 @@ Application code rarely touches the store directly: `store.Open(request)` return
 | `RefreshInterval` | 1 min | |
 | `MaximumUnverifiedAge` | 1 h | how long a failing (not refusing) refresh keeps the identity |
 
-Tested excerpt of a Guard in front of API and UI routes ([session/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/session/example_test.go)):
+Tested excerpt of a Guard in front of API and UI routes ([session/example_test.go](https://github.com/govengers/auth/blob/v1.3.0/session/example_test.go)):
 
 ```go
 	serveMux := http.NewServeMux()
@@ -70,7 +71,7 @@ The Guard calls a provider's `Refresher` for identities whose last refresh is ol
 
 Whatever the options say, it refuses: an impersonating identity (409 `already_impersonating`), an inactive impersonator (403), an empty subject (400), no target (400 `unknown_impersonation_target`), the impersonator itself, by provider and subject or by `UserID` (400 `self_impersonation`), an inactive target (403), a session saved by another request since the Guard read it (409), and `Stop` without an impersonation (409 `not_impersonating`). The session keeps its cookie, lifetime and provider values (the GitHub token, the OIDC logout hint); the impersonation ends when stopped, with the session, or after `MaximumDuration`, whichever comes first, and the next request then carries the impersonator. The impersonated identity is the snapshot `Load` returned; the Guard keeps refreshing the impersonator, and every authorization check also requires the impersonator to be active. Logout ends the whole session. `authorization.Real(check)` evaluates the impersonator; `jwt.Signer` carries it as the RFC 8693 `act` claim.
 
-Tested ([session/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/session/example_test.go), `ExampleImpersonator`):
+Tested ([session/example_test.go](https://github.com/govengers/auth/blob/v1.3.0/session/example_test.go), `ExampleImpersonator`):
 
 ```go
 	users := map[string]*auth.Identity{"user-2": {Provider: "password", Subject: "user-2", Username: "ada", Active: true}}
@@ -99,7 +100,7 @@ Tested ([session/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/
   - `volatile-ttl`: every session key has a TTL, the shortest-lived go first (pending logins, one-minute retry receipts, sessions about to expire); an index outlives its values, so values go first. An evicted revocation marker lets the revoked session accept writes again, never an identity.
   - any `allkeys-*` or other `volatile-*` policy evicts arbitrary keys: users are logged out at random (an evicted value or index), logins fail (an evicted login state), revocation markers vanish as above; never a resurrected session, but unpredictable.
 
-  Tested excerpt ([session/redisbackend/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/session/redisbackend/example_test.go)):
+  Tested excerpt ([session/redisbackend/example_test.go](https://github.com/govengers/auth/blob/v1.3.0/session/redisbackend/example_test.go)):
 
 ```go
 	client := redis.NewClient(&redis.Options{Addr: server.Addr()})
@@ -118,7 +119,7 @@ Tested ([session/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/
 	store, err := session.NewStore(&session.StoreOptions{Backend: backend, EncryptionKey: key})
 ```
 
-- Own database: implement the five methods of [`session.Backend`](https://github.com/govengers/auth/blob/v1.2.0/session/backend.go) (`Put`, `Get`, `Pop`, `CompareAndSwap`, `Revoke`) with their atomicity contracts. The built-in backends run the conformance suite [internal/backendtest](https://github.com/govengers/auth/blob/v1.2.0/internal/backendtest/backendtest.go); it is internal to the module, so copy it into your tests.
+- Own database: implement the five methods of [`session.Backend`](https://github.com/govengers/auth/blob/v1.3.0/session/backend.go) (`Put`, `Get`, `Pop`, `CompareAndSwap`, `Revoke`) with their atomicity contracts. The built-in backends run the conformance suite [internal/backendtest](https://github.com/govengers/auth/blob/v1.3.0/internal/backendtest/backendtest.go); it is internal to the module, so copy it into your tests.
 
 ## Gotchas
 
@@ -127,4 +128,4 @@ Tested ([session/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/
 - `SameSite: http.SameSiteStrictMode` is for password-only stores: the browser withholds it on the redirect back from the IdP, so `oidc.New` and `github.New` refuse such a store.
 - No idle timeout: a session lives until logout, `MaximumAge` or a refusing refresh.
 
-Source: [session/](https://github.com/govengers/auth/blob/v1.2.0/session/) ([store.go](https://github.com/govengers/auth/blob/v1.2.0/session/store.go), [guard.go](https://github.com/govengers/auth/blob/v1.2.0/session/guard.go), [session.go](https://github.com/govengers/auth/blob/v1.2.0/session/session.go), [memory.go](https://github.com/govengers/auth/blob/v1.2.0/session/memory.go)), [session/redisbackend/backend.go](https://github.com/govengers/auth/blob/v1.2.0/session/redisbackend/backend.go).
+Source: [session/](https://github.com/govengers/auth/blob/v1.3.0/session/) ([store.go](https://github.com/govengers/auth/blob/v1.3.0/session/store.go), [guard.go](https://github.com/govengers/auth/blob/v1.3.0/session/guard.go), [session.go](https://github.com/govengers/auth/blob/v1.3.0/session/session.go), [memory.go](https://github.com/govengers/auth/blob/v1.3.0/session/memory.go)), [session/redisbackend/backend.go](https://github.com/govengers/auth/blob/v1.3.0/session/redisbackend/backend.go).

@@ -4,7 +4,7 @@ RS512 tokens that carry an `auth.Identity` from a signer (the forward-auth image
 
 ## Backend verification
 
-Tested ([jwt/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/jwt/example_test.go), `ExampleVerifier`):
+Tested ([jwt/example_test.go](https://github.com/govengers/auth/blob/v1.3.0/jwt/example_test.go), `ExampleVerifier`):
 
 ```go
 	verifier, err := jwt.NewVerifier(context.Background(), &jwt.VerifierOptions{JWKSURL: forwardAuth.URL, Issuer: "https://auth.example.com", Audience: "builds-api"})
@@ -22,11 +22,11 @@ Tested ([jwt/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/jwt/
 - `Middleware()` reads `Authorization: Bearer <token>` (`HeaderName` to change; scheme in any case, spaces around the token ignored) and answers 401 `unauthenticated` (missing) or `invalid_token` (invalid), with `WWW-Authenticate: Bearer`. Why a token was refused (expired, issuer mismatch, ...) is in the outcome's Reason, never token content. `Verify(ctx, token)` is the same check as a function.
 - `Verify` checks the signature (with the JWKS key the token's `kid` names, under that key's algorithm), `iss`, `aud`, `exp` (required), `nbf` and `iat` (30 s skew). `sub` becomes `Subject`, `preferred_username` `Username`; `provider`, `user_id`, `name`, `email`, `picture`, `roles`, `realm_roles`, `client_roles`, `groups`, `teams` fill the matching fields, `permissions` fills `Permissions` (entries that do not parse are dropped).
 - On gin: `ginadapter.Middleware(verifier.Middleware())`, then `ginadapter.Require(...)`.
-- The identity comes back `Active`, with `Roles`, `OIDCRoles`, `OIDCClientRoles`, `Groups`, `Teams`, `Permissions` and every claim in `Claims`; an `act` claim (RFC 8693, written while impersonating) becomes an active `Impersonator` with only `Subject`, `Provider` and `UserID`, so `authorization.Real(...)` sees none of its roles; `Attributes` and `Data` are not carried. Claim table: `go doc github.com/govengers/auth/jwt` ([jwt/doc.go](https://github.com/govengers/auth/blob/v1.2.0/jwt/doc.go)).
+- The identity comes back `Active`, with `Roles`, `OIDCRoles`, `OIDCClientRoles`, `Groups`, `Teams`, `Permissions` and every claim in `Claims`; an `act` claim (RFC 8693, written while impersonating) becomes an active `Impersonator` with only `Subject`, `Provider` and `UserID`, so `authorization.Real(...)` sees none of its roles; `Attributes` and `Data` are not carried. Claim table: `go doc github.com/govengers/auth/jwt` ([jwt/doc.go](https://github.com/govengers/auth/blob/v1.3.0/jwt/doc.go)).
 
 ## Signing
 
-`jwt.NewSigner(&jwt.SignerOptions{PrivateKey, Issuer, Audience, Lifetime})` with a PEM RSA key of at least 2048 bits (no generated fallback: every replica must load the same key). `Sign(identity)` mints a token (default lifetime 5 min, key ID = RFC 7638 thumbprint); `JWKSHandler()` serves the public key. Tested: `ExampleSigner` in [jwt/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/jwt/example_test.go).
+`jwt.NewSigner(&jwt.SignerOptions{PrivateKey, Issuer, Audience, Lifetime})` with a PEM RSA key of at least 2048 bits (no generated fallback: every replica must load the same key). `Sign(identity)` mints a token (default lifetime 5 min, key ID = RFC 7638 thumbprint); `JWKSHandler()` serves the public key. Tested: `ExampleSigner` in [jwt/example_test.go](https://github.com/govengers/auth/blob/v1.3.0/jwt/example_test.go).
 
 ## Gotchas
 
@@ -37,4 +37,4 @@ Tested ([jwt/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/jwt/
 - Only RSA keys with an RSA signature `alg` (RS256/384/512, PS256/384/512), a `kid` and use `sig` (or none) count; other keys and entries that do not parse are ignored. A JWKS without a usable key, that is not a JSON JWK set or larger than 1 MiB fails `NewVerifier`. Errors name the JWKS URL without credentials and query and never repeat the answer's bytes.
 - Trust the token, never identity headers a client could set; see the [Traefik settings](Forward-Auth-Configuration#traefik-settings).
 
-Source: [jwt/](https://github.com/govengers/auth/blob/v1.2.0/jwt/) ([signer.go](https://github.com/govengers/auth/blob/v1.2.0/jwt/signer.go), [verifier.go](https://github.com/govengers/auth/blob/v1.2.0/jwt/verifier.go), [claims.go](https://github.com/govengers/auth/blob/v1.2.0/jwt/claims.go)).
+Source: [jwt/](https://github.com/govengers/auth/blob/v1.3.0/jwt/) ([signer.go](https://github.com/govengers/auth/blob/v1.3.0/jwt/signer.go), [verifier.go](https://github.com/govengers/auth/blob/v1.3.0/jwt/verifier.go), [claims.go](https://github.com/govengers/auth/blob/v1.3.0/jwt/claims.go)).

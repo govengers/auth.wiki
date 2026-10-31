@@ -4,7 +4,7 @@ GitHub OAuth login with PKCE; access only for members of `AllowedTeams`, `auth.R
 
 ## Wiring
 
-From [examples/github/main.go](https://github.com/govengers/auth/blob/v1.2.0/examples/github/main.go) (gin; tested against the in-repo fake GitHub). On `net/http` mount the routes with `auth.RegisterRoutes` as on the [Password](Password#wiring) page.
+From [examples/github/main.go](https://github.com/govengers/auth/blob/v1.3.0/examples/github/main.go) (gin; tested against the in-repo fake GitHub). On `net/http` mount the routes with `auth.RegisterRoutes` as on the [Password](Password#wiring) page.
 
 ```go
 	provider, err := github.New(&github.Options{
@@ -75,7 +75,7 @@ The provider is also a `session.Revoker`: whenever the Guard ends a session it r
 ## Gotchas
 
 - Do not forget `Refreshers: []session.Refresher{provider}`: without it team removals never reach running sessions.
-- `HTTPClient(ctx, session)` needs the session handle from `store.Open(request)`; it sends the token only to `APIURL`'s host; a redirect to another host (archive downloads, `uploads.github.com`) goes without it. Example: `ExampleProvider_HTTPClient` in [github/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/github/example_test.go).
+- `HTTPClient(ctx, session)` needs the session handle from `store.Open(request)`; it sends the token only to `APIURL`'s host; a redirect to another host (archive downloads, `uploads.github.com`) goes without it. Example: `ExampleProvider_HTTPClient` in [github/example_test.go](https://github.com/govengers/auth/blob/v1.3.0/github/example_test.go).
 - Logout and refresh-teams refuse `Sec-Fetch-Site: cross-site` with 403.
 
-Source: [github/](https://github.com/govengers/auth/blob/v1.2.0/github/) ([provider.go](https://github.com/govengers/auth/blob/v1.2.0/github/provider.go), [handlers.go](https://github.com/govengers/auth/blob/v1.2.0/github/handlers.go), [teams.go](https://github.com/govengers/auth/blob/v1.2.0/github/teams.go), [api.go](https://github.com/govengers/auth/blob/v1.2.0/github/api.go)).
+Source: [github/](https://github.com/govengers/auth/blob/v1.3.0/github/) ([provider.go](https://github.com/govengers/auth/blob/v1.3.0/github/provider.go), [handlers.go](https://github.com/govengers/auth/blob/v1.3.0/github/handlers.go), [teams.go](https://github.com/govengers/auth/blob/v1.3.0/github/teams.go), [api.go](https://github.com/govengers/auth/blob/v1.3.0/github/api.go)).

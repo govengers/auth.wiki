@@ -14,7 +14,7 @@ Every refusal is an `*auth.Error` and every response the library writes is `{"co
 | `auth.ErrConflict` | 409 | `conflict` | `conflict` |
 | anything else | 500 | `internal` | `internal error` |
 
-`auth.ResponseFor(err)` returns status and body (the outermost `*auth.Error` decides); `auth.WriteError(writer, err)` writes them. Tested ([example_test.go](https://github.com/govengers/auth/blob/v1.2.0/example_test.go)):
+`auth.ResponseFor(err)` returns status and body (the outermost `*auth.Error` decides); `auth.WriteError(writer, err)` writes them. Tested ([example_test.go](https://github.com/govengers/auth/blob/v1.3.0/example_test.go)):
 
 ```go
 	refusal := &auth.Error{Kind: auth.ErrForbidden, Reason: "missing role admin"}
@@ -63,4 +63,4 @@ Ready-made observers: `ginadapter.Observe` (fields on the request's wide event, 
 
 Tokens, secrets, session IDs, passwords, TOTP codes, emails and names never appear in an error message, an `Outcome`, a wide-event field or a metric label; IDs (`Subject`, `UserID`) do. Errors of outbound calls name method, origin and a classified cause, never path, query or response bytes. The exception is your own wiring: the query parameters you put into the wide-event middleware's `QueryAllowlist` (see [Gin](Gin#wide-events)) and the text of your `apikey.Resolver` and hook errors.
 
-Source: [errors.go](https://github.com/govengers/auth/blob/v1.2.0/errors.go), [response.go](https://github.com/govengers/auth/blob/v1.2.0/response.go), [outcome.go](https://github.com/govengers/auth/blob/v1.2.0/outcome.go), [design section 5](https://github.com/govengers/auth/blob/v1.2.0/docs/design.md#5-errors-json-shape-status-mapping-wide-event-recording).
+Source: [errors.go](https://github.com/govengers/auth/blob/v1.3.0/errors.go), [response.go](https://github.com/govengers/auth/blob/v1.3.0/response.go), [outcome.go](https://github.com/govengers/auth/blob/v1.3.0/outcome.go), [design section 5](https://github.com/govengers/auth/blob/v1.3.0/docs/design.md#5-errors-json-shape-status-mapping-wide-event-recording).
