@@ -4,7 +4,7 @@
 
 ## Wiring
 
-Tested ([apikey/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/apikey/example_test.go)):
+Tested ([apikey/example_test.go](https://github.com/govengers/auth/blob/main/apikey/example_test.go)):
 
 ```go
 	authenticator, err := apikey.New(&apikey.Options{
@@ -33,4 +33,4 @@ Mount it before the Guard: `authenticator.Middleware()(guard.RequireAPI()(handle
 - A `Resolver` identity without `Active` is refused by every check except `IsAuthenticated` (403).
 - Static keys get only what you configure: `Roles: []string{auth.RoleAdmin}` for admin checks, permissions for `HasPermission`.
 
-Source: [apikey/apikey.go](https://github.com/govengers/auth/blob/v1.2.0/apikey/apikey.go).
+Source: [apikey/apikey.go](https://github.com/govengers/auth/blob/main/apikey/apikey.go).

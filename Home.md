@@ -30,9 +30,9 @@ Importing one provider compiles none of the others' dependencies. Heavy dependen
 
 ## Which package for which need
 
-- Users and password hashes live in your database: `password` + `session`. Example: [examples/password](https://github.com/govengers/auth/blob/v1.2.0/examples/password/main.go).
-- Users log in at Keycloak, Google or another OIDC IdP: `oidc` + `session`; add `oidc/keycloak` for composite roles and groups from the Admin API. Example: [examples/oidc](https://github.com/govengers/auth/blob/v1.2.0/examples/oidc/main.go).
-- Users log in with GitHub, access by team: `github` + `session`. Example on gin: [examples/github](https://github.com/govengers/auth/blob/v1.2.0/examples/github/main.go).
+- Users and password hashes live in your database: `password` + `session`. Example: [examples/password](https://github.com/govengers/auth/blob/main/examples/password/main.go).
+- Users log in at Keycloak, Google or another OIDC IdP: `oidc` + `session`; add `oidc/keycloak` for composite roles and groups from the Admin API. Example: [examples/oidc](https://github.com/govengers/auth/blob/main/examples/oidc/main.go).
+- Users log in with GitHub, access by team: `github` + `session`. Example on gin: [examples/github](https://github.com/govengers/auth/blob/main/examples/github/main.go).
 - Machines call your API: `apikey` in front of the Guard.
 - Your service sits behind the forward-auth image (or any `jwt.Signer`): `jwt.Verifier`, no sessions.
 - You cannot change the app, or it is not Go: the [forward-auth image](Forward-Auth).
@@ -65,4 +65,4 @@ Importing one provider compiles none of the others' dependencies. Heavy dependen
 - [Security](Security): guarantees and known limits.
 - [Gotchas](Gotchas): the rules that are easy to get wrong.
 
-Reference: [README](https://github.com/govengers/auth/blob/v1.2.0/README.md) (overview), [design](https://github.com/govengers/auth/blob/v1.2.0/docs/design.md) (binding design, flows, decisions), [migration](https://github.com/govengers/auth/blob/v1.2.0/docs/migration.md) (from go-basicauth, oidc-fwd-auth, github-fwd-auth), [pkg.go.dev](https://pkg.go.dev/github.com/govengers/auth).
+Reference: [README](https://github.com/govengers/auth/blob/main/README.md) (overview), [design](https://github.com/govengers/auth/blob/main/docs/design.md) (binding design, flows, decisions), [migration](https://github.com/govengers/auth/blob/main/docs/migration.md) (from go-basicauth, oidc-fwd-auth, github-fwd-auth), [pkg.go.dev](https://pkg.go.dev/github.com/govengers/auth).

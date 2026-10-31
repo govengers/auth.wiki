@@ -20,7 +20,7 @@ Read it with `auth.IdentityFrom(ctx)` (nil without one); never mutate it, `Clone
 
 ## Checks
 
-Primitives: `IsAuthenticated`, `IsActive`, `IsUser`, `IsAdmin`, `HasRole`, `HasUserID`, `HasOIDCRole`, `HasOIDCGroup`, `HasGitHubTeam`, `HasPermission`. Combinators: `All`, `Any`, `Not`, `Real` (evaluate against the impersonator). Tested ([authorization/example_test.go](https://github.com/govengers/auth/blob/v1.2.0/authorization/example_test.go)):
+Primitives: `IsAuthenticated`, `IsActive`, `IsUser`, `IsAdmin`, `HasRole`, `HasUserID`, `HasOIDCRole`, `HasOIDCGroup`, `HasGitHubTeam`, `HasPermission`. Combinators: `All`, `Any`, `Not`, `Real` (evaluate against the impersonator). Tested ([authorization/example_test.go](https://github.com/govengers/auth/blob/main/authorization/example_test.go)):
 
 ```go
 	ownerID := uuid.MustParse("0b6f2c1e-7a3d-4c55-9f0e-2d8b1a6c4e71")
@@ -35,7 +35,7 @@ Primitives: `IsAuthenticated`, `IsActive`, `IsUser`, `IsAdmin`, `HasRole`, `HasU
 
 ## Mounting a check
 
-gin: `ginadapter.Require(check)` after `ginadapter.Middleware(guard.RequireAPI())` ([Gin](Gin)). net/http has no built-in middleware; the examples use this one ([examples/password/main.go](https://github.com/govengers/auth/blob/v1.2.0/examples/password/main.go)):
+gin: `ginadapter.Require(check)` after `ginadapter.Middleware(guard.RequireAPI())` ([Gin](Gin)). net/http has no built-in middleware; the examples use this one ([examples/password/main.go](https://github.com/govengers/auth/blob/main/examples/password/main.go)):
 
 ```go
 func authorize(check authorization.Check) func(http.Handler) http.Handler {
@@ -66,7 +66,7 @@ func authorize(check authorization.Check) func(http.Handler) http.Handler {
 
 ## Roles from your application
 
-Grant roles and permissions in `OnLogin` (an `auth.Hook`): return `identity.Clone()` with changes, keep `UserID` for password users. Tested hook: `grantRoles` in [examples/password/main.go](https://github.com/govengers/auth/blob/v1.2.0/examples/password/main.go). They are frozen for the session's lifetime; nothing re-reads them.
+Grant roles and permissions in `OnLogin` (an `auth.Hook`): return `identity.Clone()` with changes, keep `UserID` for password users. Tested hook: `grantRoles` in [examples/password/main.go](https://github.com/govengers/auth/blob/main/examples/password/main.go). They are frozen for the session's lifetime; nothing re-reads them.
 
 ## Own checks
 
@@ -74,7 +74,7 @@ A check is any function of the `authorization.Check` type: call `authorization.I
 
 ## Your application user
 
-`go-basicauth`'s `UserTransformer` swapped the stored user for your own type. Now the Guard puts an `auth.Identity` in the context and your own middleware loads your user after it; a hook cannot add your user object to the context. Tested ([example_application_user_test.go](https://github.com/govengers/auth/blob/v1.2.0/example_application_user_test.go)):
+`go-basicauth`'s `UserTransformer` swapped the stored user for your own type. Now the Guard puts an `auth.Identity` in the context and your own middleware loads your user after it; a hook cannot add your user object to the context. Tested ([example_application_user_test.go](https://github.com/govengers/auth/blob/main/example_application_user_test.go)):
 
 ```go
 func WithUser(users UserRepository) func(http.Handler) http.Handler {
@@ -112,4 +112,4 @@ The password provider sets `UserID` itself (the `Storage` user ID) and its `OnLo
 
 An `*auth.Error` from a hook answers with its status (403 refuses the login), anything else with 500; no session is created either way. `OnLogout` gets a context a disconnecting client cannot cancel (every provider), and every provider ends it 10 s after the logout started (session reads included), so a hook that honours its context cannot hold the request. Set your own, shorter deadline for slow work in it.
 
-Source: [authorization/authorization.go](https://github.com/govengers/auth/blob/v1.2.0/authorization/authorization.go), [identity.go](https://github.com/govengers/auth/blob/v1.2.0/identity.go), [permission.go](https://github.com/govengers/auth/blob/v1.2.0/permission.go).
+Source: [authorization/authorization.go](https://github.com/govengers/auth/blob/main/authorization/authorization.go), [identity.go](https://github.com/govengers/auth/blob/main/identity.go), [permission.go](https://github.com/govengers/auth/blob/main/permission.go).
