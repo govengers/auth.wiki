@@ -4,7 +4,7 @@ Username or email plus password (Argon2id) against users in your database, with 
 
 ## Wiring
 
-From [examples/password/main.go](https://github.com/govengers/auth/blob/v1.3.0/examples/password/main.go) (tested by its `main_test.go`):
+From [examples/password/main.go](https://github.com/govengers/auth/blob/v1.4.0/examples/password/main.go) (tested by its `main_test.go`):
 
 ```go
 	provider, err := password.New(&password.Options{
@@ -34,12 +34,12 @@ From [examples/password/main.go](https://github.com/govengers/auth/blob/v1.3.0/e
 
 ## Storage
 
-You implement [`password.Storage`](https://github.com/govengers/auth/blob/v1.3.0/password/storage.go) (11 methods) on your users table; `password.NewMemoryStorage()` is for tests and examples only. Contracts that matter:
+You implement [`password.Storage`](https://github.com/govengers/auth/blob/v1.4.0/password/storage.go) (11 methods) on your users table; `password.NewMemoryStorage()` is for tests and examples only. Contracts that matter:
 
 - Usernames and emails are unique and matched ignoring case (unique indexes on `lower(...)`); a duplicate is `password.ErrUserExists` from the unique constraint, not from a lookup before the insert.
 - `UpdatePasswordHash`, `ConsumeTOTPAttempt`, `ConsumeTOTPStep`, `ConsumeBackupCode` and `SetTOTP` are each one atomic statement (compare-and-swap); `SetTOTP` returns `(bool, error)` and enables only while TOTP is off.
 - Not found is `password.ErrUserNotFound`.
-- SQL for every method: [docs/migration.md](https://github.com/govengers/auth/blob/v1.3.0/docs/migration.md#recipe). Create users with `password.Hash(plain, password.DefaultParameters())`; keep roles and flags in your own columns.
+- SQL for every method: [docs/migration.md](https://github.com/govengers/auth/blob/v1.4.0/docs/migration.md#recipe). Create users with `password.Hash(plain, password.DefaultParameters())`; keep roles and flags in your own columns.
 
 ## Routes
 
@@ -95,4 +95,4 @@ The provider has no password-change or reset route; your application does it: co
 - With `TOTP.Required`, enrollment is trust-on-first-use.
 - Usernames are 3-50 of `[a-zA-Z0-9_]` and never contain `@`; the one `identifier` field is an email when it contains `@`.
 
-Source: [password/](https://github.com/govengers/auth/blob/v1.3.0/password/) ([provider.go](https://github.com/govengers/auth/blob/v1.3.0/password/provider.go), [options.go](https://github.com/govengers/auth/blob/v1.3.0/password/options.go), [storage.go](https://github.com/govengers/auth/blob/v1.3.0/password/storage.go), [login.go](https://github.com/govengers/auth/blob/v1.3.0/password/login.go), [totp_routes.go](https://github.com/govengers/auth/blob/v1.3.0/password/totp_routes.go)).
+Source: [password/](https://github.com/govengers/auth/blob/v1.4.0/password/) ([provider.go](https://github.com/govengers/auth/blob/v1.4.0/password/provider.go), [options.go](https://github.com/govengers/auth/blob/v1.4.0/password/options.go), [storage.go](https://github.com/govengers/auth/blob/v1.4.0/password/storage.go), [login.go](https://github.com/govengers/auth/blob/v1.4.0/password/login.go), [totp_routes.go](https://github.com/govengers/auth/blob/v1.4.0/password/totp_routes.go)).
